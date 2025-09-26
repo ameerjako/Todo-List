@@ -18,14 +18,10 @@ namespace Todo_List
             Console.WriteLine("Welcome to Todo List");
             while(true)
             {
-                Console.WriteLine(new string('-',5) + " Current Todos" + new string('-',5));
+                Console.WriteLine("==========  CURRENT TODOS  ==========");
                 Todo.displayTodoList(todoList , false);
                 //Select will have Modify , Details , Delete , MarkAsDone
-                Console.WriteLine(@"
-                                    (1) Add
-                                    (2) Select
-                                    (3) Exit
-                                                  ");
+                Todo.ShowMenu();
                 try
                 {
                     var choice = int.Parse(Console.ReadLine());
@@ -34,6 +30,7 @@ namespace Todo_List
                         return;
 
                     Todo.processMenu(choice, todoList );
+                    Console.Clear();
                 }
                 catch (Exception e)
                 {

@@ -3,24 +3,40 @@ using System.Collections.Generic;
 
 namespace Todo_List
 {
+    public enum Status { Pending, Completed };
     internal class Todo
     {
-        private static int id;
+        private Status Status;
+        private static int nextID = 0;
+        private readonly int id;
         private string description;
         private DateTime StartDate;
         private DateTime DoneDate;
-        private int status;
         private string title;
 
         public Todo(string title , string description , DateTime StartDate , DateTime DoneDate , int status)
         {
-            setId();
+            this.id = nextID++;
             this.title = title;
             this.description = description;
             this.StartDate = StartDate;
             this.DoneDate = DoneDate;
-            this.status = status;
+            this.Status = (Status)status;
         }
+
+        public static void ShowMenu()
+        {
+            Console.WriteLine();
+            Console.WriteLine("┌─────────────────────────────┐");
+            Console.WriteLine("│      TODO  MAIN  MENU       │");
+            Console.WriteLine("├─────────────────────────────┤");
+            Console.WriteLine("│  1)  Add new task           │");
+            Console.WriteLine("│  2)  Select / manage task   │");
+            Console.WriteLine("│  3)  Exit                   │");
+            Console.WriteLine("└─────────────────────────────┘");
+            Console.Write("Choose an option: ");
+        }
+
         public static void Add(List<Todo> todoList)
         {
             Console.Write("TITLE : ");
@@ -39,6 +55,11 @@ namespace Todo_List
         {
             try
             {
+                if (todoList.Count == 0)
+                {
+                    Console.WriteLine("Nothing Here Yet.");
+                    return;
+                }    
                 if (detailed)
                 {
                     foreach (Todo todo in todoList)
@@ -48,10 +69,15 @@ namespace Todo_List
                 }
                 else
                 {
+                    Console.WriteLine();
+                    Console.WriteLine("┌─────┬──────────────────────────┬──────────┐");
+                    Console.WriteLine("│ ID  │ Title                    │ Status   │");
+                    Console.WriteLine("├─────┼──────────────────────────┼──────────┤");
                     foreach (Todo todo in todoList)
                     {
                         todo.displayTodo();
                     }
+                    Console.WriteLine("└─────┴──────────────────────────┴──────────┘");
                 }
             }
             catch (Exception ex)
@@ -65,49 +91,96 @@ namespace Todo_List
         {
             switch (choice)
             {
-                case 1: Add(todoList); break;
-                case 2: Select(todoList); break;
-                case 3: return;
-                default: return;
+                case 1:
+                    Add(todoList); break;
+                case 2:
+                    Select(todoList); break;
+                default:
+                    return;
             }
 
         }
 
+        public void edit()
+        {
+            Console.WriteLine("Editing .. Leave blank to keep the original.\n");
+
+            Console.Write("Title       : ");
+            var t = Console.ReadLine().Trim();
+            if (!string.IsNullOrEmpty(t))          
+                setTitle(t);
+
+            Console.Write("Description : ");
+            var d = Console.ReadLine().Trim();
+            if (!string.IsNullOrEmpty(d))          
+                setDescription(d);
+
+        }
         public static void Select(List<Todo> todoList)
         {
-            Console.WriteLine(@"
-                                    (1) MarkAsDone
-                                    (2) Detailed
-                                    (3) Modify
-                                    (4) Delete
-                                    (5) Return Back
-                                                  ");
+            Console.Write("Choose ID :");
+            var id = int.Parse(Console.ReadLine());
 
+            while (true)
+            {
+                Console.WriteLine();
+                Console.Clear();
+                Console.WriteLine();
+                Console.WriteLine($"════════════════════════════════════");
+                Console.WriteLine($"  NOW WORKING ON  ID → {id}  ");
+                Console.WriteLine($"  TITLE → {todoList[id].getTitle()}              ");
+                Console.WriteLine($"════════════════════════════════════");
+                Console.WriteLine();
+                Console.WriteLine();
+                Console.WriteLine("┌──────────────────────────────┐");
+                Console.WriteLine("│      TASK  –  WHAT NEXT?     │");
+                Console.WriteLine("├──────────────────────────────┤");
+                Console.WriteLine("│ 1) Mark as completed         │");
+                Console.WriteLine("│ 2) Show details              │");
+                Console.WriteLine("│ 3) Edit title / description  │");
+                Console.WriteLine("│ 4) Back to main menu         │");
+                Console.WriteLine("└──────────────────────────────┘");
+                Console.Write("Choose: ");
+
+                var choice = int.Parse(Console.ReadLine());
+                switch (choice)
+                {
+                    case 1:
+                        todoList[id].setStatus(1); todoList[id].setDoneDate(DateTime.Now); break;
+                    case 2:
+                        todoList[id].displaydetailedTodo(); break;
+                    case 3:
+                        todoList[id].edit(); break;
+                    case 4:
+                        return;
+                    default:
+                        return;
+                }
+            }
         }
 
         public void displaydetailedTodo()
         {
-            Console.WriteLine(
-                $@"
-                ID : {id}
-                TITLE : {title}
-                DESCRIPTION : {description}
-                STATUS : {status}
-                STARTDATE : {StartDate}
-                DONEDATE : {DoneDate}
-                "
-                +
-                 new string('-', 10));
+            var doneStr = DoneDate == DateTime.MaxValue
+              ? "—"
+              : DoneDate.ToString("yyyy-MM-dd hh:mm tt");
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine($"  ID          : {id}");
+            Console.WriteLine($"  Title       : {title}");
+            Console.WriteLine($"  Description : {description}");
+            Console.WriteLine($"  Status      : {Status}");
+            Console.WriteLine($"  Started     : {StartDate:yyyy-MM-dd hh:mm tt}");
+            Console.WriteLine($"  Done        : {doneStr}");
+            Console.WriteLine(new string('─', 50));
+
+            Console.WriteLine("\nPress any key to continue…");
+            Console.ReadKey(true);
         }
 
         public void displayTodo()
         {
-            Console.Write(
-                $@"
-                ID : {id} TITLE : {title} STATUS : {status}
-                "
-                +
-                 new string('-', 10));
+            Console.WriteLine($"  {id,3} │ {title,-25} │ {Status}");
         }
 
         public string getDescription()
@@ -121,7 +194,7 @@ namespace Todo_List
 
         public int getStatus()
         {
-            return status;
+            return (int)Status;
         }
 
         public string getTitle()
@@ -139,14 +212,9 @@ namespace Todo_List
             return DoneDate;
         }
 
-        public void setId()
-        {
-            id++;
-        }
-
         public void setStatus(int status)
         {
-            this.status = status;
+            this.Status = (Status)status;
         }
         public void setTitle(string title)
         {
